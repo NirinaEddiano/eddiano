@@ -1,6 +1,11 @@
 'use client'
 
-import { createContext, useContext, useState, useCallback } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useSyncExternalStore,
+} from 'react'
 
 type Language = 'fr' | 'en'
 
@@ -26,20 +31,36 @@ function getInitialLang(): Language {
   return 'fr'
 }
 
+// Le cookie est notre source de vérité : il est posé avant le rechargement de
+// la page. Ce store externe évite tout décalage d'hydratation (le serveur rend
+// toujours « fr », le client bascule sur « en » juste après).
+const subscribe = () => () => {}
+const getSnapshot = (): Language => getInitialLang()
+const getServerSnapshot = (): Language => 'fr'
+
 export function LangProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Language>(getInitialLang)
+  const lang = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
   const setLang = useCallback((newLang: Language) => {
     if (newLang === getInitialLang()) return
-    setLangState(newLang)
 
-    if (newLang === 'en') {
-      document.cookie = "googtrans=/fr/en; path=/"
-      document.cookie = "googtrans=/fr/en; domain=" + window.location.hostname + "; path=/"
-    } else {
-      document.cookie = "googtrans=/fr/fr; path=/"
-      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
-      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=" + window.location.hostname + "; path=/;"
+    // On écrit le cookie sur tous les domaines possibles (hôte, hôte sans www,
+    // domaine racine) : Google Translate en pose parfois un différent de celui
+    // qu'on supprime, ce qui bloquait le retour au français.
+    const host = window.location.hostname
+    const rootDomain = host.replace(/^www\./, '')
+    const value = newLang === 'en' ? '/fr/en' : '/fr/fr'
+    const scopes = [
+      `path=/`,
+      `domain=${host}; path=/`,
+      `domain=.${host}; path=/`,
+      ...(rootDomain !== host
+        ? [`domain=${rootDomain}; path=/`, `domain=.${rootDomain}; path=/`]
+        : []),
+    ]
+
+    for (const scope of scopes) {
+      document.cookie = `googtrans=${value}; ${scope}`
     }
 
     window.location.reload()

@@ -22,7 +22,7 @@ export default function TechCarousel() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.5 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      className="bg-white py-10 overflow-hidden relative z-20 border-b border-gray-100"
+      className="relative z-20 overflow-hidden border-b border-blue-100/70 bg-canvas py-10"
     >
       
       {/* Pas de titre ici, comme demandé */}
@@ -31,9 +31,9 @@ export default function TechCarousel() {
         
         {/* ZONES DE FLOU (Gradients plus larges) */}
         {/* Gauche */}
-        <div className="absolute top-0 left-0 w-32 h-full bg-gradient-to-r from-white via-white/90 to-transparent z-10"></div>
+        <div className="absolute top-0 left-0 w-32 h-full bg-gradient-to-r from-canvas via-canvas/90 to-transparent z-10"></div>
         {/* Droite */}
-        <div className="absolute top-0 right-0 w-32 h-full bg-gradient-to-l from-white via-white/90 to-transparent z-10"></div>
+        <div className="absolute top-0 right-0 w-24 sm:w-32 h-full bg-gradient-to-l from-canvas via-canvas/90 to-transparent z-10"></div>
 
         {/* BANDE DÉFILANTE */}
         <div className="flex items-center gap-16 animate-scroll pl-6">

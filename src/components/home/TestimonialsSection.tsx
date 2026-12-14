@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Quote, ShieldCheck } from "lucide-react";
 import { homepageReviews } from "@/lib/reviews";
 
@@ -18,8 +18,9 @@ export default function TestimonialsSection() {
   };
 
   return (
-    <section className="overflow-hidden bg-white py-16 md:py-24">
-      <div className="container mx-auto px-4 sm:px-6">
+    <section className="relative overflow-hidden bg-white py-16 md:py-24">
+      <div className="blob -right-24 top-10 h-72 w-72 bg-blue-100/40 blur-3xl" />
+      <div className="container relative z-10 mx-auto px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 28, filter: "blur(10px)" }}
           whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -27,14 +28,14 @@ export default function TestimonialsSection() {
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="mx-auto mb-12 max-w-3xl text-center md:mb-16"
         >
-          <span className="inline-flex rounded-full bg-emerald-50 px-4 py-1.5 text-xs font-black uppercase tracking-[0.28em] text-emerald-700">
+          <span className="inline-flex rounded-full bg-amber-50 px-4 py-1.5 text-xs font-black uppercase tracking-[0.28em] text-amber-700">
             Avis Clients
           </span>
-          <h2 className="mt-5 text-3xl font-black tracking-tight text-gray-900 sm:text-4xl md:text-5xl">
-            Ils nous font confiance.
+          <h2 className="mt-5 text-3xl font-black tracking-tight text-gray-950 sm:text-4xl md:text-5xl">
+            Ils m&apos;ont fait confiance.
           </h2>
           <p className="mt-4 text-base font-light leading-relaxed text-gray-500 md:text-lg">
-            Les retours réels de nos clients, preuves à l'appui.
+            Les retours réels de mes clients, preuves à l&apos;appui.
           </p>
         </motion.div>
 
@@ -46,25 +47,26 @@ export default function TestimonialsSection() {
             transition={{ duration: 0.6 }}
             className="order-2 lg:order-1"
           >
-            <div className="relative overflow-hidden rounded-[2rem] border border-gray-200 bg-gray-950 p-2 shadow-[0_30px_80px_rgba(15,23,42,0.18)]">
-              <div className="mb-2 flex items-center gap-2 rounded-[1.2rem] bg-gray-900 px-4 py-3 text-xs font-semibold uppercase tracking-[0.22em] text-white/70">
-                <ShieldCheck size={16} className="text-emerald-400" />
+            <div className="relative overflow-hidden rounded-[2rem] border border-gray-200 bg-ink p-2 shadow-[0_30px_80px_rgba(15,23,42,0.18)]">
+              <div className="mb-2 flex items-center gap-2 rounded-[1.2rem] bg-ink-soft px-4 py-3 text-xs font-semibold uppercase tracking-[0.22em] text-white/70">
+                <ShieldCheck size={16} className="text-amber-400" />
                 Témoignage client anonymisé
               </div>
 
               <div className="relative aspect-[16/9] overflow-hidden rounded-[1.4rem] bg-black">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={reviews[activeIndex].id}
-                    initial={{ opacity: 0, scale: 1.02 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.35 }}
-                    src={reviews[activeIndex].image}
-                    alt={`Avis ${activeIndex + 1}`}
-                    className="absolute inset-0 h-full w-full object-contain"
+                {reviews.map((review, index) => (
+                  <img
+                    key={review.id}
+                    src={review.image}
+                    alt={`Avis ${index + 1}`}
+                    aria-hidden={index !== activeIndex}
+                    className={`absolute inset-0 h-full w-full object-contain transition-all duration-500 ${
+                      index === activeIndex
+                        ? "scale-100 opacity-100"
+                        : "pointer-events-none scale-[0.98] opacity-0"
+                    }`}
                   />
-                </AnimatePresence>
+                ))}
               </div>
             </div>
 
@@ -77,40 +79,50 @@ export default function TestimonialsSection() {
             transition={{ duration: 0.6 }}
             className="order-1 flex flex-col justify-center lg:order-2"
           >
-            <Quote size={52} className="mb-6 fill-emerald-50 text-emerald-100" />
+            <Quote size={52} className="mb-6 fill-blue-50 text-blue-100" />
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={reviews[activeIndex].id}
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -18 }}
-                transition={{ duration: 0.3 }}
-              >
-                <p className="text-lg font-medium leading-relaxed text-gray-800 sm:text-xl md:text-2xl">
-                  "{reviews[activeIndex].text}"
-                </p>
+            {/* Tous les avis restent montés : Google Translate peut ainsi les
+                traduire, même ceux affichés après un clic sur les flèches. */}
+            <div className="relative grid">
+              {reviews.map((review, index) => {
+                const isActive = index === activeIndex;
 
-                <div className="mt-8 flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-emerald-800 text-lg font-bold text-white shadow-md">
-                    C
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-bold text-gray-900">
-                      {reviews[activeIndex].author}
-                    </h4>
-                    <p className="text-sm text-gray-500">
-                      Retour basé sur une conversation réelle
+                return (
+                  <div
+                    key={review.id}
+                    aria-hidden={!isActive}
+                    className={`col-start-1 row-start-1 transition-all duration-300 ${
+                      isActive
+                        ? "translate-y-0 opacity-100"
+                        : "pointer-events-none translate-y-2 opacity-0"
+                    }`}
+                  >
+                    <p className="text-lg font-medium leading-relaxed text-gray-800 sm:text-xl md:text-2xl">
+                      &laquo;&nbsp;{review.text}&nbsp;&raquo;
                     </p>
+
+                    <div className="mt-8 flex items-center gap-4">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-900 text-lg font-bold text-white shadow-md">
+                        C
+                      </div>
+                      <div>
+                        <h4 className="text-lg font-bold text-gray-900">
+                          {review.author}
+                        </h4>
+                        <p className="text-sm text-gray-500">
+                          Retour basé sur une conversation réelle
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+                );
+              })}
+            </div>
 
             <div className="mt-10 flex gap-4">
               <button
                 onClick={prevReview}
-                className="group rounded-full border border-gray-200 p-4 transition-all duration-300 hover:border-black hover:bg-black hover:text-white"
+                className="group rounded-full border border-gray-200 p-4 transition-all duration-300 hover:border-gray-950 hover:bg-gray-950 hover:text-white"
               >
                 <ArrowLeft
                   size={24}
@@ -119,7 +131,7 @@ export default function TestimonialsSection() {
               </button>
               <button
                 onClick={nextReview}
-                className="group rounded-full border border-gray-200 p-4 transition-all duration-300 hover:border-black hover:bg-black hover:text-white"
+                className="group rounded-full border border-gray-200 p-4 transition-all duration-300 hover:border-gray-950 hover:bg-gray-950 hover:text-white"
               >
                 <ArrowRight
                   size={24}

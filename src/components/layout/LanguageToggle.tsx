@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLang } from '@/lib/i18n/LanguageContext'
 import { Globe } from 'lucide-react'
@@ -13,27 +12,18 @@ export default function LanguageToggle({
   variant?: ToggleVariant
 }) {
   const { lang, setLang } = useLang()
-  const [isMounted, setIsMounted] = useState(false)
-
-  useEffect(() => {
-    setIsMounted(true)
-  }, [])
-
-  if (!isMounted) {
-    return (
-      <div className="w-[80px] h-[30px] rounded-full animate-pulse bg-white/10" />
-    )
-  }
 
   const isDark = variant === 'dark'
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="notranslate flex items-center gap-1.5" translate="no">
       <Globe
         size={14}
         className={isDark ? 'text-gray-400' : 'text-white/50'}
       />
       <div
+        role="group"
+        aria-label="Langue du site / Website language"
         className={`relative flex items-center rounded-full border p-0.5 ${
           isDark
             ? 'border-gray-200 bg-gray-100'
@@ -53,6 +43,9 @@ export default function LanguageToggle({
             }}
           />
           <button
+            type="button"
+            aria-label="Afficher le site en français"
+            aria-pressed={lang === 'fr'}
             onClick={() => setLang('fr')}
             className={`relative z-10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
               lang === 'fr'
@@ -65,6 +58,9 @@ export default function LanguageToggle({
             FR
           </button>
           <button
+            type="button"
+            aria-label="Show the website in English"
+            aria-pressed={lang === 'en'}
             onClick={() => setLang('en')}
             className={`relative z-10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
               lang === 'en'

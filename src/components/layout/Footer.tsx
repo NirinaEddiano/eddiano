@@ -2,15 +2,25 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Mail, MapPin, MessageCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, MapPin, MessageCircle } from "lucide-react";
+import { useLang } from "@/lib/i18n/LanguageContext";
 
 const WHATSAPP_NUMBER = "+261 33 43 348 46";
 const WHATSAPP_LINK = `https://wa.me/261334334846?text=${encodeURIComponent(
   "Bonjour Niryva, j'aimerais discuter d'un projet web.",
 )}`;
 
+const socialLinks = [
+  { label: "GitHub", href: "https://github.com/NirinaEddiano" },
+  { label: "GitLab", href: "https://gitlab.com/anoeddi84" },
+  { label: "ComeUp", href: "https://comeup.com/en/@eddiano-devweb" },
+  { label: "Facebook", href: "https://www.facebook.com/eddian.radic" },
+];
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { lang } = useLang();
+  const isEnglish = lang === "en";
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<{
@@ -26,7 +36,9 @@ export default function Footer() {
     if (!value) {
       setSubmitState({
         type: "error",
-        message: "Merci de renseigner votre email.",
+        message: isEnglish
+          ? "Please enter your email address."
+          : "Merci de renseigner votre email.",
       });
       return;
     }
@@ -34,7 +46,9 @@ export default function Footer() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
       setSubmitState({
         type: "error",
-        message: "Merci de saisir une adresse email valide.",
+        message: isEnglish
+          ? "Please enter a valid email address."
+          : "Merci de saisir une adresse email valide.",
       });
       return;
     }
@@ -57,20 +71,25 @@ export default function Footer() {
 
       if (!response.ok) {
         throw new Error(
-          data?.error || "Impossible d'envoyer cet email pour le moment.",
+          isEnglish
+            ? "This email could not be sent right now."
+            : data?.error || "Impossible d'envoyer cet email pour le moment.",
         );
       }
 
       setSubmitState({
         type: "success",
-        message: "Votre email a bien ete envoye.",
+        message: isEnglish
+          ? "Your email has been sent."
+          : "Votre email a bien ete envoye.",
       });
       setEmail("");
     } catch (error) {
       setSubmitState({
         type: "error",
-        message:
-          error instanceof Error
+        message: isEnglish
+          ? "This email could not be sent right now."
+          : error instanceof Error
             ? error.message
             : "Impossible d'envoyer cet email pour le moment.",
       });
@@ -80,31 +99,52 @@ export default function Footer() {
   };
 
   return (
-    <footer className="border-t border-white/10 bg-black pb-10 pt-20 text-white">
-      <div className="container mx-auto px-4 sm:px-6">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-ink pb-10 pt-20 text-white">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/60 to-transparent" />
+      <div className="blob -left-32 top-0 h-80 w-80 bg-blue-600/10 blur-3xl" />
+      <div className="blob -right-24 bottom-0 h-72 w-72 bg-amber-500/5 blur-3xl" />
+      <div className="container relative z-10 mx-auto px-4 sm:px-6">
         <div className="mb-16 grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-6">
             <Link
               href="/"
-              className="flex items-center gap-1 text-2xl font-bold tracking-tighter"
+              className="flex items-center gap-2 text-2xl font-bold tracking-tighter"
             >
-              <span className="text-white">Niryva</span>
+              <span className="flex items-baseline gap-1">
+                <span className="text-white">Niryva</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              </span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.22em] text-white/40">
+                by Eddiano
+              </span>
             </Link>
             <p className="text-sm leading-relaxed text-gray-400">
-              Notre équipe combine expertise technique et créativité pour concevoir 
-              des solutions digitales performantes. WordPress, Shopify et code sur mesure.
+              Le studio web d&apos;Eddiano : expertise technique, design soigné et
+              accompagnement humain. WordPress, Shopify et code sur mesure.
+            </p>
+            <p className="text-xs leading-relaxed text-gray-500">
+              Ingénieur informatique (Master) · 4 ans d&apos;expérience · Clients en
+              France et à l&apos;international.
             </p>
           </div>
 
           <div>
             <h4 className="mb-6 text-lg font-bold">Navigation</h4>
-            <ul className="space-y-4">
+            <ul translate="no" className="notranslate space-y-4">
               <li>
                 <Link
                   href="/"
                   className="text-sm text-gray-400 transition-colors hover:text-blue-400"
                 >
-                  Accueil
+                  {isEnglish ? "Home" : "Accueil"}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#a-propos"
+                  className="text-sm text-gray-400 transition-colors hover:text-blue-400"
+                >
+                  {isEnglish ? "Journey" : "Mon parcours"}
                 </Link>
               </li>
               <li>
@@ -112,7 +152,7 @@ export default function Footer() {
                   href="/services"
                   className="text-sm text-gray-400 transition-colors hover:text-blue-400"
                 >
-                  Nos Services
+                  {isEnglish ? "Services" : "Nos Services"}
                 </Link>
               </li>
               <li>
@@ -120,7 +160,7 @@ export default function Footer() {
                   href="/realisations"
                   className="text-sm text-gray-400 transition-colors hover:text-blue-400"
                 >
-                  Portfolio
+                  {isEnglish ? "Work" : "Réalisations"}
                 </Link>
               </li>
               <li>
@@ -166,7 +206,7 @@ export default function Footer() {
               <div className="flex flex-col items-stretch gap-2 rounded-lg border border-white/10 bg-white/5 p-2 transition-colors focus-within:border-blue-500 sm:flex-row sm:items-center sm:p-1">
                 <input
                   type="email"
-                  placeholder="Votre email"
+                  placeholder={isEnglish ? "Your email" : "Votre email"}
                   value={email}
                   onChange={(event) => {
                     setEmail(event.target.value);
@@ -187,7 +227,8 @@ export default function Footer() {
               </div>
               {submitState && (
                 <p
-                  className={`mt-3 text-xs ${
+                  translate="no"
+                  className={`notranslate mt-3 text-xs ${
                     submitState.type === "success"
                       ? "text-green-400"
                       : "text-red-400"
@@ -220,13 +261,41 @@ export default function Footer() {
                 Disponible en Remote (Monde)
               </div>
             </div>
+
+            <div className="mt-8 border-t border-white/10 pt-6">
+              <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.28em] text-gray-500">
+                Retrouver Eddiano
+              </p>
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group inline-flex items-center gap-1 text-xs font-semibold text-gray-400 transition-colors hover:text-white"
+                  >
+                    {link.label}
+                    <ArrowUpRight
+                      size={12}
+                      className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-center md:flex-row md:text-left">
-          <p className="text-xs text-gray-500">
-            &copy; {currentYear} Niryva - Tous droits reserves.
-          </p>
+          <div>
+            <p className="text-xs text-gray-500">
+              &copy; {currentYear} Niryva — Studio web d&apos;Eddiano. Tous droits réservés.
+            </p>
+            <p className="mt-1 text-[10px] text-gray-600">
+              Conçu avec Next.js, beaucoup de café et une exigence d&apos;ingénieur.
+            </p>
+          </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
             <Link

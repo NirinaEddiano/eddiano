@@ -4,26 +4,41 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowRight, Send } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 import LanguageToggle from "@/components/layout/LanguageToggle";
+import { useLang } from "@/lib/i18n/LanguageContext";
 
 export default function Header() {
   const pathname = usePathname();
+  const { lang } = useLang();
+  const isEnglish = lang === "en";
   const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 24,
+    restDelta: 0.001,
+  });
 
   // Pages légales qui doivent toujours avoir le style sombre (texte blanc)
   const legalPages = ['/mentions-legales', '/confidentialite', '/cgv'];
   const isLegalPage = legalPages.includes(pathname);
 
   const navLinks = [
-    { name: "Accueil", href: "/" },
-    { name: "Nos Services", href: "/services" },
-    { name: "Réalisations", href: "/realisations" },
-    { name: "Contact", href: "/contact" },
+    { name: isEnglish ? "Home" : "Accueil", href: "/" },
+    { name: isEnglish ? "Journey" : "Parcours", href: "/#a-propos" },
+    { name: isEnglish ? "Services" : "Nos Services", href: "/services" },
+    { name: isEnglish ? "Work" : "Réalisations", href: "/realisations" },
+    { name: isEnglish ? "Contact" : "Contact", href: "/contact" },
   ];
+
+  const quoteLabel = isEnglish ? "Free quote" : "Devis Gratuit";
+  const experienceLabel = isEnglish
+    ? "Computer engineer · 4 years of experience"
+    : "Ingénieur informatique · 4 ans d'expérience";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -79,31 +94,65 @@ export default function Header() {
       : "bg-white/10 text-white border-white/30 hover:bg-white/20 backdrop-blur-sm";
 
   const logoPrimaryClass = isMobileMenuOpen ? "text-white" : textColorClass;
-  const logoAccentClass = isMobileMenuOpen
-    ? "text-blue-400"
-    : isLegalPageForced
-      ? "text-blue-400"
-      : isScrolled
-        ? "text-blue-600"
-        : "text-blue-400";
   const mobileIconClass = isMobileMenuOpen ? "text-white" : textColorClass;
   const mobileNavBgClass = isMobileMenuOpen
     ? "bg-transparent py-4"
     : navBgClass;
 
+  const handleNavClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    if (!href.startsWith("/#") || pathname !== "/") {
+      return;
+    }
+
+    const targetId = href.slice(2);
+    const target = document.getElementById(targetId);
+
+    if (!target) {
+      return;
+    }
+
+    event.preventDefault();
+    setIsMobileMenuOpen(false);
+
+    window.setTimeout(() => {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.history.replaceState(null, "", href);
+    }, 120);
+  };
+
   return (
     <>
       <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${mobileNavBgClass} ${isVisible ? "translate-y-0" : "-translate-y-full"}`}>
+        <motion.div
+          style={{ scaleX: progress }}
+          className="absolute inset-x-0 top-0 h-0.5 origin-left bg-gradient-to-r from-blue-500 via-indigo-400 to-amber-400"
+        />
         <div className="container mx-auto px-4 sm:px-6 md:px-12 flex items-center justify-between gap-4">
         
         {/* LOGO */}
-        <Link href="/" className="text-xl sm:text-2xl font-black tracking-tighter flex gap-0.5 z-50">
-          <span className={logoPrimaryClass}>Niryva</span>
-          <span className={logoAccentClass}></span>
+        <Link href="/" className="z-50 flex items-center gap-2">
+          <span className="flex items-baseline gap-1">
+            <span className={`text-xl font-black tracking-tighter sm:text-2xl ${logoPrimaryClass}`}>
+              Niryva
+            </span>
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+          </span>
+          <span
+            className={`hidden text-[9px] font-bold uppercase tracking-[0.22em] opacity-60 sm:inline ${logoPrimaryClass}`}
+          >
+            by Eddiano
+          </span>
         </Link>
 
-        {/* MENU DESKTOP */}
-        <nav className="hidden md:flex items-center gap-10">
+        {/* MENU DESKTOP / TABLETTE LARGE */}
+        <nav
+          translate="no"
+          aria-label={isEnglish ? "Main navigation" : "Navigation principale"}
+          className="notranslate hidden items-center gap-6 lg:flex xl:gap-9"
+        >
           {navLinks.map((link) => {
             // Vérification si le lien est actif
             const isActive = pathname === link.href;
@@ -112,6 +161,7 @@ export default function Header() {
               <Link 
                 key={link.name} 
                 href={link.href}
+                onClick={(event) => handleNavClick(event, link.href)}
                 className={`relative text-sm font-bold transition-all duration-300 group
                   ${isActive 
                     ? (isLegalPageForced ? "text-blue-400" : (isScrolled ? "text-blue-600" : "text-blue-400")) 
@@ -134,19 +184,19 @@ export default function Header() {
         </nav>
 
         {/* LANGUE + BOUTON DEVIS */}
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-4">
           <LanguageToggle variant={toggleVariant} />
           <Link 
             href="/devis"
             className={`flex items-center gap-2 px-6 py-2.5 rounded-full border text-xs font-black uppercase tracking-widest transition-all duration-300 ${buttonClass} ${pathname === '/devis' ? 'ring-2 ring-blue-500' : ''}`}
           >
-            <span>Devis Gratuit</span>
+            <span translate="no" className="notranslate">{quoteLabel}</span>
             <Send size={14} /> 
           </Link>
         </div>
 
         {/* LANGUE MOBILE + BOUTON BURGER */}
-          <div className="md:hidden flex items-center gap-2">
+          <div className="lg:hidden flex items-center gap-2">
             <LanguageToggle variant={toggleVariant} />
             <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="z-50 relative shrink-0">
               {isMobileMenuOpen ? <X className="text-white" /> : <Menu className={mobileIconClass} />}
@@ -156,20 +206,23 @@ export default function Header() {
       </header>
 
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-black md:hidden">
+        <div className="fixed inset-0 z-40 bg-black lg:hidden">
           <div className="flex h-full flex-col items-stretch overflow-y-auto px-6 pb-8 pt-24">
             <div className="mb-6 flex items-center justify-between">
               <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-white/40">
-                Navigation
+                {isEnglish ? "Menu" : "Navigation"}
               </p>
               <LanguageToggle variant="light" />
             </div>
-            <div className="flex flex-col gap-4">
+            <div translate="no" className="notranslate flex flex-col gap-4">
               {navLinks.map((link) => (
                 <Link 
                   key={link.name} 
                   href={link.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  onClick={(event) => {
+                    handleNavClick(event, link.href);
+                    setIsMobileMenuOpen(false);
+                  }}
                   className={`text-2xl sm:text-3xl font-black tracking-tighter transition-colors ${pathname === link.href ? "text-blue-500" : "text-white hover:text-blue-400"}`}
                 >
                   {link.name}
@@ -181,8 +234,18 @@ export default function Header() {
               onClick={() => setIsMobileMenuOpen(false)}
               className="mt-6 w-full text-center px-6 py-4 bg-blue-600 text-white rounded-3xl font-black text-base sm:text-lg flex items-center justify-center gap-3"
             >
-              Devis Gratuit <ArrowRight size={24} />
+              <span translate="no" className="notranslate">{quoteLabel}</span>{" "}
+              <ArrowRight size={24} />
             </Link>
+
+            <div className="mt-auto pt-10">
+              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/30">
+                Niryva · by Eddiano
+              </p>
+              <p className="mt-2 text-xs text-white/40">
+                {experienceLabel}
+              </p>
+            </div>
           </div>
         </div>
       )}

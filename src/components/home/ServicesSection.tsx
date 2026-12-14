@@ -71,17 +71,22 @@ export default function ServicesSection() {
 
   return (
     <section id="services" className="relative bg-white py-20 md:py-28 overflow-hidden">
+      <div className="blob -left-32 top-10 h-80 w-80 bg-blue-100/50 blur-3xl" />
+      <div className="blob -right-24 bottom-0 h-72 w-72 bg-amber-100/50 blur-3xl" />
       
       {/* --- EN-TÊTE ANIMÉ --- */}
-      <div className="container mx-auto px-6 text-center mb-20">
+      <div className="container relative z-10 mx-auto px-6 text-center mb-20">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, ease: "easeOut" }}
           >
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-gray-900 mb-6">
-                Découvrez nos services.
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-1.5 text-xs font-black uppercase tracking-[0.24em] text-blue-700">
+              Ce que je fais
+            </span>
+            <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-gray-950 mb-6">
+                Trois expertises. <span className="text-gradient-dark">Un seul standard.</span>
             </h2>
           </motion.div>
           
@@ -92,9 +97,10 @@ export default function ServicesSection() {
             transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
           >
             <p className="text-gray-600 text-sm md:text-lg max-w-2xl mx-auto leading-relaxed font-light">
-                Notre agence conçoit des solutions digitales élégantes et performantes. 
-                Du <span className="text-blue-600 font-medium">Code pur</span> au <span className="text-green-600 font-medium">NoCode</span>, 
-                nous choisissons la meilleure arme pour votre croissance.
+                Un studio, deux cultures : la rigueur de l&apos;ingénieur et le réel du
+                terrain. Du <span className="text-blue-600 font-medium">code sur mesure</span> au{" "}
+                <span className="text-green-600 font-medium">NoCode</span>, je choisis la
+                meilleure arme pour votre croissance.
             </p>
           </motion.div>
       </div>

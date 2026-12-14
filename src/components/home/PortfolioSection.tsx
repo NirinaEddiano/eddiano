@@ -44,19 +44,23 @@ export default function PortfolioSection() {
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.65, ease: "easeOut" }}
-      className="overflow-hidden bg-gray-900 py-16 text-white md:py-20"
+      className="relative overflow-hidden bg-ink py-16 text-white md:py-20"
     >
-      <div className="container mx-auto px-4 sm:px-6">
+      <div className="absolute inset-0 bg-grid-dark opacity-30" />
+      <div className="blob -left-24 top-0 h-80 w-80 bg-blue-600/20 blur-3xl" />
+      <div className="blob -right-20 bottom-0 h-96 w-96 bg-amber-500/10 blur-3xl" />
+      <div className="container relative z-10 mx-auto px-4 sm:px-6">
         <div className="mb-10 flex flex-col items-center justify-between gap-6 text-center md:mb-12 md:flex-row md:items-end md:gap-8 md:text-left">
           <div className="max-w-2xl">
-            <h2 className="mb-3 text-sm font-bold uppercase tracking-widest text-blue-400">
-              Portfolio
+            <h2 className="mb-3 text-sm font-bold uppercase tracking-widest text-amber-300">
+              Portfolio clients
             </h2>
             <h3 className="mb-4 text-3xl font-bold sm:text-4xl md:text-5xl">
-              Nos dernières réalisations web.
+              Des marques internationales, <br className="hidden md:block" />
+              <span className="text-gradient">un même niveau d&apos;exigence.</span>
             </h3>
             <p className="text-base font-light text-gray-400 md:text-lg">
-              Des sites vitrines, des boutiques e-commerce et des plateformes sur mesure 
+              Des sites vitrines, des boutiques e-commerce et des plateformes sur mesure
               conçus pour nos clients. Découvrez un aperçu de notre travail.
             </p>
           </div>
@@ -101,7 +105,7 @@ export default function PortfolioSection() {
             {projects.map((project) => (
               <div
                 key={project.id}
-                className="group relative aspect-[16/10] shrink-0 overflow-hidden rounded-2xl border border-gray-800"
+                className="group relative aspect-[16/10] shrink-0 overflow-hidden rounded-2xl border border-white/10"
                 style={{
                   width:
                     itemsPerView === 1
@@ -118,8 +122,8 @@ export default function PortfolioSection() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
 
                 <div className="absolute bottom-0 left-0 w-full p-5 pr-20 md:p-8 md:pr-24">
-                  <p className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-blue-300">
-                    Projet {String(project.order).padStart(2, "0")}
+                  <p className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-amber-300">
+                    Réalisation {String(project.order).padStart(2, "0")}
                   </p>
                   <h4 className="mb-2 text-xl font-bold leading-tight text-white md:text-2xl">
                     {project.title}

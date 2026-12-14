@@ -1,3 +1,5 @@
+import { legacyProjects } from "./legacy-projects";
+
 export type PortfolioProject = {
   id: string;
   order: number;
@@ -17,6 +19,13 @@ export type PortfolioProject = {
   challengePoints: string[];
   challenge: string;
   impact: string;
+  /** Origine du projet : réalisation client Niryva, projet perso ou mission freelance. */
+  category?: "client" | "academique" | "freelance";
+  year?: string;
+  github?: string;
+  stack?: string[];
+  /** Certains projets n'ont pas de maquette mobile dédiée. */
+  hasMobile?: boolean;
 };
 
 const screenshotFilenames = [
@@ -861,6 +870,11 @@ if (index === 5) {
 export const homePortfolioProjects = portfolioProjects.slice(0, 6);
 
 export const homeShowcaseProjects = portfolioProjects.slice(6);
+
+/** Tous les projets : réalisations clients Niryva + projets freelance/perso. */
+export const allProjects = [...portfolioProjects, ...legacyProjects];
+
+export { legacyProjects };
 
 
 

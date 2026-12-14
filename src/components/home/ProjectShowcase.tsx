@@ -76,16 +76,18 @@ export default function ProjectShowcase() {
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.7, ease: "easeOut" }}
-      className="overflow-hidden bg-gray-50 py-14 md:py-24"
+      className="relative overflow-hidden border-y border-gray-100 bg-canvas py-14 md:py-24"
     >
-      <div className="container mx-auto grid grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 md:gap-12">
+      <div className="blob -left-24 top-24 h-72 w-72 bg-blue-200/30 blur-3xl" />
+      <div className="blob -right-20 bottom-10 h-80 w-80 bg-amber-100/40 blur-3xl" />
+      <div className="container relative z-10 mx-auto grid grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 md:gap-12">
         <div className="order-1 mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
           <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-blue-600">
             Notre Expertise
           </h2>
           <h3 className="mb-6 text-3xl font-bold leading-tight text-gray-900 sm:text-4xl md:text-5xl">
             Une approche hybride pour <br />
-            <span className="text-blue-600">votre succes digital.</span>
+            <span className="text-gradient-dark">votre succès digital.</span>
           </h3>
 
           <div className="space-y-4 text-base font-light leading-relaxed text-gray-600 md:text-lg">

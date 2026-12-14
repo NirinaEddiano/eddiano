@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Mail, Send, Globe, CheckCircle2, MessageSquare } from "lucide-react";
+import { useLang } from "@/lib/i18n/LanguageContext";
 
 const initialFormData = {
   name: "",
@@ -13,6 +14,8 @@ const initialFormData = {
 };
 
 export default function ContactPage() {
+  const { lang } = useLang();
+  const isEnglish = lang === "en";
   const [formData, setFormData] = useState(initialFormData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState<{
@@ -37,7 +40,9 @@ export default function ContactPage() {
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
       setSubmitState({
         type: "error",
-        message: "Merci de renseigner votre nom, votre email et votre message.",
+        message: isEnglish
+          ? "Please fill in your name, email address and message."
+          : "Merci de renseigner votre nom, votre email et votre message.",
       });
 
       return;
@@ -61,27 +66,64 @@ export default function ContactPage() {
 
       if (!response.ok) {
         throw new Error(
-          data?.error || "Impossible d'envoyer votre message pour le moment.",
+          isEnglish
+            ? "Your message could not be sent right now."
+            : data?.error || "Impossible d'envoyer votre message pour le moment.",
         );
       }
 
       setSubmitState({
         type: "success",
-        message: "Votre message a bien ete envoye. Nous revenons vers vous rapidement.",
+        message: isEnglish
+          ? "Your message has been sent. I will get back to you shortly."
+          : "Votre message a bien ete envoye. Nous revenons vers vous rapidement.",
       });
       setFormData(initialFormData);
     } catch (error) {
       setSubmitState({
         type: "error",
         message:
-          error instanceof Error
-            ? error.message
-            : "Une erreur est survenue pendant l'envoi.",
+          isEnglish
+            ? "Something went wrong while sending your message."
+            : error instanceof Error
+              ? error.message
+              : "Une erreur est survenue pendant l'envoi.",
       });
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const mailtoSubject = isEnglish
+    ? `Web project — ${formData.name || "New contact"}`
+    : `Projet web — ${formData.name || "Nouveau contact"}`;
+  const mailtoBody = (
+    isEnglish
+      ? [
+          `Name: ${formData.name}`,
+          `Email: ${formData.email}`,
+          `Phone: ${formData.phone || "Not provided"}`,
+          `Project type: ${formData.projectType}`,
+          "",
+          formData.message,
+        ]
+      : [
+          `Nom: ${formData.name}`,
+          `Email: ${formData.email}`,
+          `Téléphone: ${formData.phone || "Non renseigné"}`,
+          `Type de projet: ${formData.projectType}`,
+          "",
+          formData.message,
+        ]
+  ).join("\n");
+  const mailtoHref = `mailto:anoeddi84@gmail.com?subject=${encodeURIComponent(
+    mailtoSubject,
+  )}&body=${encodeURIComponent(mailtoBody)}`;
+  const whatsappHref = `https://wa.me/261334334846?text=${encodeURIComponent(
+    isEnglish
+      ? `Hello Niryva, I am ${formData.name || "a prospect"}. ${formData.message}`
+      : `Bonjour Niryva, je suis ${formData.name || "un prospect"}. ${formData.message}`,
+  )}`;
 
   return (
     <main className="bg-white min-h-screen">
@@ -112,7 +154,7 @@ export default function ContactPage() {
               </span>
             </h1>
             <p className="text-gray-300 text-lg md:text-xl font-light leading-relaxed max-w-2xl">
-              De l'idée au déploiement, nous sommes votre partenaire technique
+              De l&apos;idée au déploiement, nous sommes votre partenaire technique
               pour créer des produits digitaux qui marquent les esprits.
             </p>
           </motion.div>
@@ -269,7 +311,15 @@ export default function ContactPage() {
                     disabled={isSubmitting}
                     className="w-full sm:w-auto px-7 sm:px-10 md:px-12 py-4 sm:py-5 bg-blue-600 text-white rounded-2xl font-black text-base sm:text-lg hover:bg-gray-900 transition-all flex items-center justify-center gap-3 shadow-xl shadow-blue-500/20 group disabled:opacity-70 disabled:cursor-not-allowed"
                   >
-                    <span>{isSubmitting ? "Envoi en cours..." : "Envoyer le message"}</span>
+                    <span translate="no" className="notranslate">
+                      {isSubmitting
+                        ? isEnglish
+                          ? "Sending..."
+                          : "Envoi en cours..."
+                        : isEnglish
+                          ? "Send the message"
+                          : "Envoyer le message"}
+                    </span>
                     <Send
                       size={20}
                       className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
@@ -291,12 +341,46 @@ export default function ContactPage() {
                 {submitState && (
                   <p
                     aria-live="polite"
-                    className={`text-sm font-semibold ${
+                    translate="no"
+                    className={`notranslate text-sm font-semibold ${
                       submitState.type === "success" ? "text-green-600" : "text-red-500"
                     }`}
                   >
                     {submitState.message}
                   </p>
+                )}
+
+                {submitState?.type === "error" && (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
+                    <p
+                      translate="no"
+                      className="notranslate text-sm font-semibold text-amber-900"
+                    >
+                      {isEnglish
+                        ? "Automatic sending is temporarily unavailable. Write to me directly — your message is already prepared:"
+                        : "L'envoi automatique est momentanément indisponible. Écrivez-moi directement, votre message est déjà prêt :"}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-3">
+                      <a
+                        href={mailtoHref}
+                        translate="no"
+                        className="notranslate inline-flex items-center gap-2 rounded-full bg-gray-950 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-blue-600"
+                      >
+                        <Mail size={14} />{" "}
+                        {isEnglish ? "Send by email" : "Envoyer par email"}
+                      </a>
+                      <a
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noreferrer"
+                        translate="no"
+                        className="notranslate inline-flex items-center gap-2 rounded-full bg-green-500 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-green-600"
+                      >
+                        <MessageSquare size={14} />{" "}
+                        {isEnglish ? "Continue on WhatsApp" : "Continuer sur WhatsApp"}
+                      </a>
+                    </div>
+                  </div>
                 )}
               </form>
             </motion.div>

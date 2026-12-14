@@ -7,12 +7,20 @@ import {
   ArrowRight,
   CheckCircle2,
   ExternalLink,
+  Github,
+  Layers,
   Target,
   TrendingUp,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
-import { portfolioProjects } from "@/lib/portfolio";
+import { allProjects } from "@/lib/portfolio";
+
+const categoryLabel: Record<string, string> = {
+  client: "Réalisation client",
+  freelance: "Freelance remote",
+  academique: "Projet perso",
+};
 
 export default function DetailProjet({
   params,
@@ -21,20 +29,37 @@ export default function DetailProjet({
 }) {
   const resolvedParams = use(params);
   const id = resolvedParams.id;
-  const project = portfolioProjects.find((item) => item.id === id);
+  const project = allProjects.find((item) => item.id === id);
 
   if (!project) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        Chargement...
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas px-6 text-center">
+        <p className="text-sm font-bold uppercase tracking-[0.3em] text-blue-600">
+          Projet introuvable
+        </p>
+        <h1 className="text-3xl font-black text-gray-950">
+          Cette étude de cas n&apos;existe pas.
+        </h1>
+        <Link
+          href="/realisations"
+          className="mt-2 inline-flex items-center gap-2 rounded-full bg-gray-950 px-6 py-3 text-sm font-bold text-white hover:bg-blue-600"
+        >
+          <ArrowLeft size={16} /> Retour au portfolio
+        </Link>
       </div>
     );
   }
 
+  const category = project.category ?? "client";
+  const hasDemo =
+    project.linkView.startsWith("http") && project.linkView !== project.github;
+
   return (
     <main className="bg-white selection:bg-blue-100">
-      <section className="overflow-hidden bg-gray-900 pb-16 pt-28 text-white md:pb-24 md:pt-40">
-        <div className="container mx-auto px-4 sm:px-6">
+      <section className="relative overflow-hidden bg-ink pb-16 pt-28 text-white md:pb-24 md:pt-40">
+        <div className="absolute inset-0 bg-grid-dark opacity-25" />
+        <div className="blob -right-24 top-0 h-80 w-80 bg-blue-600/20 blur-3xl" />
+        <div className="container relative z-10 mx-auto px-4 sm:px-6">
           <div className="flex flex-col items-center gap-10 lg:flex-row md:gap-16 lg:gap-24">
             <motion.div
               initial={{ opacity: 0, x: -50 }}
@@ -51,6 +76,16 @@ export default function DetailProjet({
                 />
                 Retour portfolio
               </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                  {categoryLabel[category]}
+                </span>
+                {project.year ? (
+                  <span className="rounded-full border border-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white/60">
+                    {project.year}
+                  </span>
+                ) : null}
+              </div>
               <h1 className="text-3xl font-black leading-[0.95] tracking-tighter sm:text-4xl md:text-6xl md:leading-[0.9]">
                 {project.title}
               </h1>
@@ -102,7 +137,7 @@ export default function DetailProjet({
               </h2>
               <div className="space-y-5 text-base font-light leading-relaxed text-gray-600 md:space-y-6 md:text-lg">
                 <p>{project.context}</p>
-                <p className="font-normal text-gray-900">"{project.quote}"</p>
+                <p className="font-normal text-gray-900">&laquo;&nbsp;{project.quote}&nbsp;&raquo;</p>
               </div>
             </motion.div>
 
@@ -148,18 +183,71 @@ export default function DetailProjet({
               </div>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="lg:w-1/2"
-            >
-              <img
-                src={project.mobileImages}
-                className="mx-auto max-h-[560px] w-full rounded-[3rem] border border-gray-100 bg-gray-100 object-contain object-top shadow-2xl"
-                alt={`${project.title} mobile`}
-              />
-            </motion.div>
+            {project.hasMobile === false ? (
+              <motion.div
+                initial={{ opacity: 0, x: -50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="lg:w-1/2"
+              >
+                <div className="mx-auto max-w-md rounded-[2.5rem] border border-blue-100 bg-canvas p-8 shadow-xl md:p-10">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
+                    <Layers size={22} />
+                  </div>
+                  <h3 className="mt-5 text-2xl font-bold text-gray-950">
+                    Stack &amp; outils
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-gray-500">
+                    Les technologies et méthodes mobilisées pour ce premier
+                    projet.
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {(project.stack ?? project.tags).map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+
+                  {project.github ? (
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-gray-950 transition-colors hover:text-blue-700"
+                    >
+                      <Github size={16} />
+                      Voir le code source
+                      <ArrowRight size={14} />
+                    </a>
+                  ) : null}
+
+                  <div className="mt-7 rounded-2xl border border-dashed border-amber-200 bg-amber-50/60 p-4">
+                    <p className="text-xs font-semibold leading-relaxed text-amber-800">
+                      Projet de mes débuts, livré en freelance à distance avant
+                      Niryva. Il reste une preuve concrète de ma méthode de
+                      travail.
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, x: -50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="lg:w-1/2"
+              >
+                <img
+                  src={project.mobileImages}
+                  className="mx-auto max-h-[560px] w-full rounded-[3rem] border border-gray-100 bg-gray-100 object-contain object-top shadow-2xl"
+                  alt={`${project.title} mobile`}
+                />
+              </motion.div>
+            )}
           </div>
 
           <motion.div
@@ -178,17 +266,29 @@ export default function DetailProjet({
               {project.impact}
             </p>
             <div className="flex flex-col items-center justify-center gap-4 pt-10 sm:flex-row sm:gap-6">
-              <a
-                href={project.linkView}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex w-full items-center justify-center gap-3 rounded-full border-2 border-gray-200 px-8 py-4 font-bold text-gray-900 transition-all hover:border-blue-600 hover:text-blue-600 sm:w-auto sm:px-10 sm:py-5"
-              >
-                Voir le site <ExternalLink size={18} />
-              </a>
+              {hasDemo ? (
+                <a
+                  href={project.linkView}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-3 rounded-full border-2 border-gray-200 px-8 py-4 font-bold text-gray-900 transition-all hover:border-blue-600 hover:text-blue-600 sm:w-auto sm:px-10 sm:py-5"
+                >
+                  Voir le site <ExternalLink size={18} />
+                </a>
+              ) : null}
+              {project.github ? (
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-3 rounded-full border-2 border-gray-200 px-8 py-4 font-bold text-gray-900 transition-all hover:border-blue-600 hover:text-blue-600 sm:w-auto sm:px-10 sm:py-5"
+                >
+                  Voir le code <Github size={18} />
+                </a>
+              ) : null}
               <Link
                 href="/contact"
-                className="inline-flex w-full items-center justify-center gap-4 rounded-full bg-gray-900 px-8 py-4 font-bold text-white shadow-xl transition-all hover:bg-blue-600 sm:w-auto sm:px-12 sm:py-5"
+                className="inline-flex w-full items-center justify-center gap-4 rounded-full bg-gray-950 px-8 py-4 font-bold text-white shadow-xl transition-all hover:bg-blue-600 sm:w-auto sm:px-12 sm:py-5"
               >
                 Parler de ce projet
               </Link>
@@ -202,11 +302,12 @@ export default function DetailProjet({
           <div className="mb-10 flex flex-col items-start justify-between gap-4 md:mb-12 md:flex-row md:items-end md:gap-6">
             <div>
               <h3 className="flex items-center gap-3 text-2xl font-bold text-gray-900 sm:text-3xl">
-                D'autres réalisations{" "}
+                D&apos;autres réalisations{" "}
                 <ArrowRight size={24} className="text-blue-600" />
               </h3>
               <p className="mt-2 text-gray-500">
-                Découvrez d'autres projets signés par notre agence.
+                Découvrez d&apos;autres projets du portfolio Niryva et de mes
+                débuts.
               </p>
             </div>
             <Link
@@ -218,7 +319,7 @@ export default function DetailProjet({
           </div>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-3">
-            {portfolioProjects
+            {allProjects
               .filter((other) => other.id !== id)
               .slice(0, 3)
               .map((other, index) => (

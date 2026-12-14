@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Plus, Minus, MessageCircle,Send } from "lucide-react";
 import Link from "next/link";
 
@@ -52,9 +52,10 @@ export default function FaqSection() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.75, ease: "easeOut" }}
-      className="py-16 md:py-24 bg-gray-50"
+      className="relative overflow-hidden bg-canvas py-16 md:py-24"
     >
-      <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
+      <div className="blob -left-24 top-16 h-72 w-72 bg-blue-200/25 blur-3xl" />
+      <div className="container relative z-10 mx-auto px-4 sm:px-6 max-w-4xl">
         
         {/* --- EN-TÊTE --- */}
         <div className="text-center mb-16">
@@ -100,22 +101,21 @@ export default function FaqSection() {
                   </div>
                 </button>
 
-                {/* RÉPONSE (Animation Fluide) */}
-                <AnimatePresence>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: "easeInOut" }}
-                      className="overflow-hidden"
-                    >
-                      <div className="px-6 md:px-8 pb-8 pt-0 text-gray-600 leading-relaxed">
-                        {faq.answer}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {/* RÉPONSE (reste montée dans le DOM pour que la traduction
+                    automatique fonctionne aussi sur les réponses fermées) */}
+                <div
+                  className={`grid transition-all duration-300 ease-in-out ${
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden" aria-hidden={!isOpen}>
+                    <div className="px-6 pb-8 pt-0 text-gray-600 leading-relaxed md:px-8">
+                      {faq.answer}
+                    </div>
+                  </div>
+                </div>
               </div>
             );
           })}

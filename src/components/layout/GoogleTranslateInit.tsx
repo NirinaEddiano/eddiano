@@ -51,14 +51,24 @@ export default function GoogleTranslateInit() {
       )
     }
 
-    const script = document.createElement('script')
-    script.id = 'google-translate-script'
-    script.src =
-      '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
-    script.async = true
-    document.head.appendChild(script)
+    const injectScript = () => {
+      if (document.getElementById('google-translate-script')) return
+
+      const script = document.createElement('script')
+      script.id = 'google-translate-script'
+      script.src =
+        '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+      script.async = true
+      document.head.appendChild(script)
+    }
+
+    // On attend que React ait fini d'hydrater et que les animations d'entrée
+    // soient lancées. Sinon Google Translate réécrit des nœuds que React
+    // remplace ensuite : des blocs restent en français et d'autres non.
+    const timer = window.setTimeout(injectScript, 1500)
 
     return () => {
+      window.clearTimeout(timer)
       const el = document.getElementById('google_translate_element')
       if (el) el.remove()
       const s = document.getElementById('google-translate-script')

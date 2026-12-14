@@ -15,7 +15,7 @@ export default function CtaSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="relative w-full rounded-[2rem] md:rounded-[2.5rem] overflow-hidden min-h-[420px] md:min-h-[500px] flex items-center justify-center text-center shadow-2xl"
+            className="relative w-full rounded-[2rem] md:rounded-[2.5rem] overflow-hidden min-h-[420px] md:min-h-[500px] flex items-center justify-center text-center shadow-2xl border border-white/10"
         >
             {/* 1. IMAGE DE FOND (Setup Ordi) */}
             <div className="absolute inset-0 z-0">
@@ -24,9 +24,9 @@ export default function CtaSection() {
                     alt="Bureau de développement" 
                     className="w-full h-full object-cover transition-transform duration-[2s] hover:scale-105"
                 />
-                {/* 2. OVERLAY (Filtre Noir Élégant) */}
-                {/* On assombrit l'image pour que le texte blanc ressorte parfaitement */}
-                <div className="absolute inset-0 bg-black/60"></div>
+                {/* 2. OVERLAY (Filtre indigo profond) */}
+                <div className="absolute inset-0 bg-ink/75"></div>
+                <div className="absolute inset-0 bg-grid-dark opacity-30"></div>
             </div>
 
             {/* 3. CONTENU */}
@@ -35,13 +35,14 @@ export default function CtaSection() {
                 {/* Titre : Simple et Direct */}
                 <h2 className="text-3xl sm:text-4xl md:text-6xl font-bold text-white mb-6 tracking-tight leading-tight">
                     Votre projet mérite une <br />
-                    <span className="text-blue-400">identité d'exception.</span>
+                    <span className="text-gradient">identité d&apos;exception.</span>
                 </h2>
 
                 {/* Description : Lisible */}
                 <p className="text-base md:text-xl text-gray-200 mb-8 md:mb-10 font-light leading-relaxed">
-                    Du code sur-mesure à l'e-commerce performant. <br className="hidden md:block"/>
-                    Nous avons l'expertise technique pour concrétiser vos idées dès aujourd'hui.
+                    Du code sur-mesure à l&apos;e-commerce performant. <br className="hidden md:block"/>
+                    Le studio d&apos;Eddiano a l&apos;expertise technique et le recul du terrain
+                    pour concrétiser vos idées dès aujourd&apos;hui.
                 </p>
 
                 {/* BOUTONS (Style Moderne & Épuré) */}

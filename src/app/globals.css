@@ -1,54 +1,140 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8f7fc;
+  --foreground: #0f172a;
+  --brand: #4f46e5;
+  --brand-strong: #4338ca;
+  --accent: #f59e0b;
+  --ink: #0a0e23;
+}
+
+/*
+ * Palette Niryva × Eddiano
+ * Le bleu du portfolio historique (#3f51b5) est prolongé
+ * en un indigo plus contemporain, réchauffé par un accent doré.
+ */
+@theme {
+  --color-blue-50: #eef2ff;
+  --color-blue-100: #e0e7ff;
+  --color-blue-200: #c7d2fe;
+  --color-blue-300: #a5b4fc;
+  --color-blue-400: #818cf8;
+  --color-blue-500: #6366f1;
+  --color-blue-600: #4f46e5;
+  --color-blue-700: #4338ca;
+  --color-blue-800: #3730a3;
+  --color-blue-900: #312e81;
+  --color-blue-950: #1e1b4b;
+
+  --color-canvas: #f8f7fc;
+  --color-ink: #0a0e23;
+  --color-ink-soft: #111735;
+  --color-gold: #f59e0b;
+
+  --shadow-soft: 0 24px 70px -32px rgba(30, 27, 75, 0.3);
+  --shadow-glow: 0 0 45px rgba(99, 102, 241, 0.32);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-family: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.03em;
+  }
+
+  section[id] {
+    scroll-margin-top: 96px;
+  }
+
+  @media (max-width: 640px) {
+    section[id] {
+      scroll-margin-top: 84px;
+    }
+  }
+
+  ::selection {
+    background: #c7d2fe;
+    color: #1e1b4b;
   }
 }
 
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
 }
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+/* ---------- Textures & décors ---------- */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(79, 70, 229, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(79, 70, 229, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
-/* Ajoute ceci pour un défilement fluide */
-html {
-  scroll-behavior: smooth;
+.bg-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(165, 180, 252, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 180, 252, 0.08) 1px, transparent 1px);
+  background-size: 54px 54px;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: white;
+.blob {
+  position: absolute;
+  border-radius: 42% 58% 63% 37% / 41% 45% 55% 59%;
+  filter: blur(1px);
+  pointer-events: none;
 }
 
-/* Animation Flottement Rapide & Dynamique */
+.text-gradient {
+  background-image: linear-gradient(115deg, #818cf8 0%, #a5b4fc 45%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-dark {
+  background-image: linear-gradient(115deg, #312e81 0%, #4f46e5 55%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card-glow {
+  box-shadow: 0 30px 90px -35px rgba(79, 70, 229, 0.45);
+}
+
+/* ---------- Animations ---------- */
 @keyframes float-dynamic {
-  0%, 100% { transform: translateY(0px) scale(1); }
-  50% { transform: translateY(-15px) scale(1.05); } /* Monte et grossit un peu */
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-15px) scale(1.05);
+  }
 }
 
 .animate-float-fast {
@@ -56,42 +142,44 @@ body {
 }
 
 .animate-float-medium {
-  animation: float-dynamic 4s ease-in-out infinite 0.5s; /* Petit décalage */
+  animation: float-dynamic 4s ease-in-out infinite 0.5s;
 }
 
 .animate-float-slow {
   animation: float-dynamic 5s ease-in-out infinite 1s;
 }
 
-/* Curseur clignotant (Machine à écrire) */
 .cursor-blink {
-  border-right: 3px solid #3b82f6;
+  border-right: 3px solid #fbbf24;
   animation: blink 0.8s step-end infinite;
 }
-@keyframes blink { 50% { border-color: transparent } }
 
+@keyframes blink {
+  50% {
+    border-color: transparent;
+  }
+}
 
-/* Animation Carrousel Infini (Marquee) */
 @keyframes scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); } /* On déplace de 50% car on double le contenu */
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 .animate-scroll {
-  animation: scroll 20s linear infinite;
+  animation: scroll 26s linear infinite;
   display: flex;
-  width: max-content; /* Important pour que ça ne revienne pas à la ligne */
+  width: max-content;
 }
 
 .animate-scroll:hover {
-  animation-play-state: running !important;
+  animation-play-state: paused;
 }
 
-html, body {
-  overflow-x: hidden;
-}
-
-/* Masque absolument tout ce qui est injecté par Google Translate */
+/* ---------- Google Translate : masqué proprement ---------- */
 #google_translate_element,
 .goog-te-banner-frame,
 .goog-te-gadget,
@@ -122,4 +210,3 @@ body {
   top: 0px !important;
   position: static !important;
 }
-
